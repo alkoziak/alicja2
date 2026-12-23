@@ -1,0 +1,1287 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Magiczna Historia Świąteczna od Alicji</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Nunito:wght@400;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-deep: #040914;
+      --bg-mid: #0a1b36;
+      --gold-1: #fff6c9;
+      --gold-2: #f7d06b;
+      --gold-3: #d49622;
+      --emerald: #0f4c3a;
+      --crimson: #a81c33;
+      --glass: rgba(8, 20, 40, 0.72);
+      --glass-border: rgba(247, 208, 107, 0.38);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Nunito', sans-serif;
+      color: #fffaf0;
+      background: radial-gradient(circle at 50% 0%, #17345e 0%, #0a1932 45%, #040914 100%);
+    }
+
+    /* Zorza polarna */
+    .aurora {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .aurora::before, .aurora::after {
+      content: '';
+      position: absolute;
+      width: 150vw;
+      height: 62vh;
+      top: -18vh;
+      left: -25vw;
+      background: radial-gradient(ellipse at center, rgba(24, 210, 156, 0.24) 0%, rgba(16, 118, 160, 0.14) 42%, transparent 72%);
+      filter: blur(42px);
+      animation: auroraMove 14s ease-in-out infinite alternate;
+    }
+    .aurora::after {
+      top: 6vh;
+      left: -12vw;
+      background: radial-gradient(ellipse at center, rgba(247, 208, 107, 0.18) 0%, rgba(168, 28, 51, 0.18) 44%, transparent 74%);
+      animation-duration: 18s;
+      animation-direction: alternate-reverse;
+    }
+    @keyframes auroraMove {
+      0% { transform: translateX(-6%) translateY(0) scale(1); }
+      100% { transform: translateX(6%) translateY(7%) scale(1.1); }
+    }
+
+    /* Główny canvas (śnieg 3D, gwiazdy, fajerwerki, iskry) */
+    #fxCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    /* Górne lampki choinkowe */
+    .lights-strand {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 36px;
+      z-index: 20;
+      pointer-events: none;
+      display: flex;
+      justify-content: space-around;
+      align-items: flex-start;
+      border-top: 2px solid #2c2419;
+    }
+    .bulb {
+      width: 10px;
+      height: 15px;
+      margin-top: 3px;
+      border-radius: 50% 50% 60% 60%;
+      animation: twinkle 1.6s infinite ease-in-out alternate;
+    }
+    .bulb.c1 { background: #ff4d6d; box-shadow: 0 0 10px #ff4d6d, 0 0 18px #ff4d6d; }
+    .bulb.c2 { background: #ffd166; box-shadow: 0 0 10px #ffd166, 0 0 18px #ffd166; animation-delay: 0.35s; }
+    .bulb.c3 { background: #06d6a0; box-shadow: 0 0 10px #06d6a0, 0 0 18px #06d6a0; animation-delay: 0.7s; }
+    .bulb.c4 { background: #4cc9f0; box-shadow: 0 0 10px #4cc9f0, 0 0 18px #4cc9f0; animation-delay: 1.05s; }
+    @keyframes twinkle {
+      from { opacity: 0.45; transform: scale(0.9); }
+      to { opacity: 1; transform: scale(1.1); }
+    }
+
+    /* Ekran startowy */
+    #introScreen {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      background: radial-gradient(circle at 50% 42%, rgba(22, 50, 88, 0.94) 0%, rgba(4, 10, 22, 0.98) 76%);
+      transition: opacity 0.8s ease, visibility 0.8s ease, transform 0.8s ease;
+    }
+    #introScreen.hidden {
+      opacity: 0;
+      visibility: hidden;
+      transform: scale(1.06);
+      pointer-events: none;
+    }
+    .gift-hero {
+      width: 116px;
+      height: 116px;
+      margin-bottom: 18px;
+      filter: drop-shadow(0 0 24px rgba(247, 208, 107, 0.55));
+      animation: heroFloat 2.6s ease-in-out infinite;
+    }
+    @keyframes heroFloat {
+      0%, 100% { transform: translateY(0) rotate(-3deg); }
+      50% { transform: translateY(-12px) rotate(3deg); }
+    }
+    .intro-badge {
+      padding: 5px 16px;
+      border-radius: 999px;
+      background: rgba(247, 208, 107, 0.14);
+      border: 1px solid rgba(247, 208, 107, 0.45);
+      color: var(--gold-1);
+      font-size: 0.78rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+    .intro-title {
+      font-family: 'Great Vibes', cursive;
+      font-size: clamp(2.8rem, 8.5vw, 5rem);
+      line-height: 1.06;
+      background: linear-gradient(135deg, #fffbe0 0%, #f7d06b 50%, #e09c1f 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 12px;
+    }
+    .intro-desc {
+      max-width: 520px;
+      font-size: 1rem;
+      color: rgba(255, 250, 240, 0.88);
+      line-height: 1.55;
+      margin-bottom: 26px;
+    }
+    .play-hero-btn {
+      padding: 16px 34px;
+      border: none;
+      border-radius: 999px;
+      cursor: pointer;
+      font-family: 'Nunito', sans-serif;
+      font-weight: 800;
+      font-size: 1.08rem;
+      color: #361b04;
+      background: linear-gradient(135deg, #fff6c2 0%, #f7c948 52%, #e09914 100%);
+      box-shadow: 0 0 0 0 rgba(247, 208, 107, 0.75), 0 12px 30px rgba(224, 153, 20, 0.45);
+      animation: pulseGold 2s infinite;
+      transition: transform 0.2s ease;
+    }
+    .play-hero-btn:hover { transform: scale(1.05); }
+    @keyframes pulseGold {
+      0% { box-shadow: 0 0 0 0 rgba(247, 208, 107, 0.7), 0 12px 30px rgba(224, 153, 20, 0.45); }
+      70% { box-shadow: 0 0 0 22px rgba(247, 208, 107, 0), 0 14px 36px rgba(224, 153, 20, 0.55); }
+      100% { box-shadow: 0 0 0 0 rgba(247, 208, 107, 0), 0 12px 30px rgba(224, 153, 20, 0.45); }
+    }
+
+    /* Główny teatr */
+    .theater {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 36px 12px 10px;
+    }
+
+    /* Górny pasek z tytułem i osiami czasu (rozdziałami) */
+    .top-bar {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      z-index: 20;
+    }
+    .scene-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1rem, 2.8vw, 1.35rem);
+      color: var(--gold-1);
+      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.6);
+      text-align: center;
+    }
+    .chapters {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .chap-pill {
+      padding: 4px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(247, 208, 107, 0.35);
+      background: rgba(10, 24, 46, 0.68);
+      color: rgba(255, 248, 224, 0.8);
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .chap-pill.active {
+      background: linear-gradient(135deg, #f7d06b, #d8961c);
+      color: #2f1702;
+      border-color: transparent;
+      box-shadow: 0 0 12px rgba(247, 208, 107, 0.45);
+    }
+
+    /* Środkowa scena filmowa */
+    .stage-viewport {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      max-width: 1040px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    /* Światła sceniczne w scenie 3 */
+    .spotlights {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.6s ease;
+    }
+    .spotlights.on { opacity: 1; }
+    .spot {
+      position: absolute;
+      top: -10%;
+      width: 34%;
+      height: 120%;
+      filter: blur(26px);
+      transform-origin: top center;
+      animation: swingSpot 4s ease-in-out infinite alternate;
+    }
+    .spot.s1 { left: 8%; background: linear-gradient(to bottom, rgba(255, 92, 138, 0.36), transparent 72%); }
+    .spot.s2 { right: 8%; background: linear-gradient(to bottom, rgba(6, 214, 160, 0.34), transparent 72%); animation-delay: -2s; }
+    @keyframes swingSpot {
+      from { transform: rotate(-16deg); }
+      to { transform: rotate(16deg); }
+    }
+
+    /* Zimowa chatka w tle (Scena 1) */
+    .cabin-bg {
+      position: absolute;
+      bottom: 8%;
+      left: 50%;
+      transform: translateX(-50%) scale(0.95);
+      width: min(560px, 92vw);
+      opacity: 0;
+      transition: opacity 0.8s ease, transform 0.8s ease;
+      pointer-events: none;
+      z-index: 2;
+    }
+    .cabin-bg.visible {
+      opacity: 0.9;
+      transform: translateX(-50%) scale(1);
+    }
+
+    /* Postać Alicji z miękko wyciętym tłem (oval radial mask) */
+    .alicja-actor {
+      position: relative;
+      z-index: 8;
+      width: min(260px, 56vw);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.5s ease;
+      transform-origin: 50% 90%;
+    }
+    .alicja-actor.hidden-for-train {
+      opacity: 0;
+      transform: scale(0.75) translateY(30px);
+      pointer-events: none;
+    }
+
+    /* Dymek dialogowy */
+    .speech-bubble {
+      position: absolute;
+      top: -58px;
+      left: 50%;
+      transform: translateX(-50%) scale(0.9);
+      background: rgba(255, 250, 238, 0.96);
+      color: #2c1810;
+      padding: 8px 16px;
+      border-radius: 18px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      white-space: nowrap;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      border: 2px solid var(--gold-2);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.35s ease, transform 0.35s ease;
+      z-index: 14;
+    }
+    .speech-bubble::after {
+      content: '';
+      position: absolute;
+      bottom: -8px;
+      left: 50%;
+      transform: translateX(-50%);
+      border-width: 8px 8px 0 8px;
+      border-style: solid;
+      border-color: var(--gold-2) transparent transparent transparent;
+    }
+    .speech-bubble.show {
+      opacity: 1;
+      transform: translateX(-50%) scale(1);
+    }
+
+    /* Wycięte/wtopione zdjęcie Alicji */
+    .alicja-cutout-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 3 / 4;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      filter: drop-shadow(0 16px 28px rgba(0, 0, 0, 0.55)) drop-shadow(0 0 22px rgba(247, 208, 107, 0.32));
+    }
+
+    .alicja-cutout {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 12%;
+      border-radius: 48% 48% 42% 42% / 44% 44% 36% 36%;
+      /* Miękka maska wtapiająca brzegi zdjęcia w nocną scenę */
+      -webkit-mask-image: radial-gradient(ellipse 68% 72% at 50% 46%, #000 62%, rgba(0,0,0,0.85) 75%, transparent 100%);
+      mask-image: radial-gradient(ellipse 68% 72% at 50% 46%, #000 62%, rgba(0,0,0,0.85) 75%, transparent 100%);
+    }
+
+    /* Animowana machająca dłoń SVG zintegrowana z Alicją */
+    .waving-hand {
+      position: absolute;
+      right: -12px;
+      top: 44%;
+      width: 62px;
+      height: 62px;
+      transform-origin: 20% 80%;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 12;
+      filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.45));
+      transition: opacity 0.25s ease;
+    }
+    .waving-hand.active {
+      opacity: 1;
+      animation: waveArm 0.45s ease-in-out infinite alternate;
+    }
+    @keyframes waveArm {
+      from { transform: rotate(-18deg); }
+      to { transform: rotate(24deg); }
+    }
+
+    /* Animacje ciała Alicji */
+    .anim-jump {
+      animation: alicjaJump 0.75s cubic-bezier(0.28, 0.84, 0.42, 1) 2;
+    }
+    @keyframes alicjaJump {
+      0%, 100% { transform: translateY(0) scale(1, 1); }
+      15% { transform: translateY(8px) scale(1.08, 0.92); }
+      45% { transform: translateY(-76px) scale(0.95, 1.07); }
+      75% { transform: translateY(6px) scale(1.06, 0.94); }
+    }
+    .anim-dance-joy {
+      animation: danceJoy 0.95s ease-in-out infinite;
+    }
+    @keyframes danceJoy {
+      0%, 100% { transform: translateY(0) rotate(-3.5deg) scale(1); }
+      25% { transform: translateY(-16px) rotate(0deg) scale(1.04); }
+      50% { transform: translateY(0) rotate(3.5deg) scale(1); }
+      75% { transform: translateY(-14px) rotate(0deg) scale(1.03); }
+    }
+    .anim-dance-waltz {
+      animation: danceWaltz 2.4s ease-in-out infinite;
+    }
+    @keyframes danceWaltz {
+      0%, 100% { transform: translateX(-18px) rotate(-5deg); }
+      50% { transform: translateX(18px) translateY(-12px) rotate(5deg); }
+    }
+    .anim-kiss {
+      animation: kissLean 0.8s ease-in-out;
+    }
+    @keyframes kissLean {
+      0%, 100% { transform: scale(1) rotate(0deg); }
+      40% { transform: scale(1.1) rotate(-4deg) translateY(-6px); }
+    }
+
+    /* Świąteczna Ciuchcia (Scena 2) */
+    .train-track {
+      position: absolute;
+      bottom: 8%;
+      left: 0;
+      width: 100%;
+      height: 185px;
+      pointer-events: none;
+      z-index: 12;
+      overflow: visible;
+    }
+    .rails {
+      position: absolute;
+      bottom: 12px;
+      left: 0;
+      width: 100%;
+      height: 6px;
+      background: repeating-linear-gradient(90deg, #6c7a89 0 18px, #2c3e50 18px 28px);
+      border-top: 2px solid #cfd8dc;
+      opacity: 0;
+      transition: opacity 0.4s ease;
+    }
+    .rails.show { opacity: 1; }
+
+    .train-container {
+      position: absolute;
+      bottom: 16px;
+      left: -680px;
+      width: 640px;
+      max-width: 140vw;
+      display: flex;
+      align-items: flex-end;
+    }
+    .train-container.drive {
+      animation: driveAcross 6.5s linear forwards;
+    }
+    @keyframes driveAcross {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(calc(100vw + 760px)); }
+    }
+    .wheel {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: spinWheel 0.7s linear infinite;
+    }
+    @keyframes spinWheel {
+      to { transform: rotate(360deg); }
+    }
+    .steam-puff {
+      animation: steamRise 1.6s ease-out infinite;
+    }
+    .steam-puff.p2 { animation-delay: 0.5s; }
+    .steam-puff.p3 { animation-delay: 1s; }
+    @keyframes steamRise {
+      0% { opacity: 0.85; transform: translate(0, 0) scale(0.6); }
+      100% { opacity: 0; transform: translate(-48px, -72px) scale(1.8); }
+    }
+
+    /* Prezenty do klikania (Scena 4) */
+    .gifts-tray {
+      position: absolute;
+      bottom: 8%;
+      left: 50%;
+      transform: translateX(-50%) translateY(30px);
+      display: flex;
+      gap: 14px;
+      z-index: 15;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.5s ease, transform 0.5s ease;
+    }
+    .gifts-tray.show {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateX(-50%) translateY(0);
+    }
+    .gift-box-btn {
+      position: relative;
+      width: 66px;
+      height: 66px;
+      border: 2px solid var(--gold-2);
+      border-radius: 14px;
+      background: linear-gradient(145deg, #c92a42, #7a1222);
+      color: #fff;
+      font-size: 1.9rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 10px 22px rgba(0, 0, 0, 0.45);
+      transition: transform 0.2s ease, background 0.2s ease;
+      animation: giftWiggle 2.2s ease-in-out infinite;
+    }
+    .gift-box-btn:nth-child(2) { background: linear-gradient(145deg, #1b7a5a, #0c4431); animation-delay: 0.3s; }
+    .gift-box-btn:nth-child(3) { background: linear-gradient(145deg, #275dad, #123163); animation-delay: 0.6s; }
+    .gift-box-btn:nth-child(4) { background: linear-gradient(145deg, #d49622, #8c5c0c); animation-delay: 0.9s; }
+    .gift-box-btn:hover { transform: scale(1.12) translateY(-6px); }
+    .gift-box-btn.opened {
+      background: rgba(247, 208, 107, 0.22);
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 4px;
+      text-align: center;
+      animation: none;
+    }
+    @keyframes giftWiggle {
+      0%, 100% { transform: rotate(0); }
+      25% { transform: rotate(-4deg); }
+      75% { transform: rotate(4deg); }
+    }
+
+    /* Karta końcowa (Scena 5) */
+    .final-card {
+      position: absolute;
+      right: 4%;
+      top: 50%;
+      transform: translateY(-50%) scale(0.92);
+      width: min(360px, 88vw);
+      padding: 20px;
+      border-radius: 22px;
+      background: var(--glass);
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(14px);
+      text-align: center;
+      z-index: 16;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.6s ease, transform 0.6s ease;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+    }
+    .final-card.show {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(-50%) scale(1);
+    }
+    .final-card h2 {
+      font-family: 'Great Vibes', cursive;
+      font-size: 2.3rem;
+      color: var(--gold-2);
+      margin-bottom: 6px;
+    }
+    .final-card p {
+      font-size: 0.88rem;
+      line-height: 1.55;
+      color: #fff6e0;
+      margin-bottom: 12px;
+    }
+    @media (max-width: 780px) {
+      .final-card {
+        left: 50%;
+        right: auto;
+        top: auto;
+        bottom: 6px;
+        transform: translateX(-50%) scale(0.95);
+      }
+      .final-card.show { transform: translateX(-50%) scale(1); }
+    }
+
+    /* Lecące serduszka */
+    .heart-pop {
+      position: fixed;
+      font-size: 1.8rem;
+      pointer-events: none;
+      z-index: 30;
+      animation: flyHeart 1.8s ease-out forwards;
+    }
+    @keyframes flyHeart {
+      0% { opacity: 1; transform: translate(0, 0) scale(0.6); }
+      100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(1.5) rotate(20deg); }
+    }
+
+    /* Napisy filmowe (Narrator) */
+    .subtitles-box {
+      width: 100%;
+      max-width: 820px;
+      margin: 0 auto 8px;
+      padding: 8px 18px;
+      border-radius: 14px;
+      background: rgba(4, 10, 22, 0.78);
+      border: 1px solid rgba(247, 208, 107, 0.28);
+      text-align: center;
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-size: clamp(0.88rem, 2.3vw, 1.06rem);
+      color: #fff7e0;
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 20;
+    }
+
+    /* Dolny panel sterowania i akcji na żywo */
+    .bottom-dock {
+      width: 100%;
+      max-width: 980px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      z-index: 25;
+    }
+    .dock-btn {
+      padding: 8px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(247, 208, 107, 0.38);
+      background: rgba(12, 26, 52, 0.85);
+      color: #fff8e8;
+      font-family: 'Nunito', sans-serif;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+    .dock-btn:hover { background: rgba(247, 208, 107, 0.25); transform: translateY(-2px); }
+    .dock-btn.active {
+      background: linear-gradient(135deg, #f7d06b, #d8961c);
+      color: #2f1702;
+      border-color: transparent;
+    }
+    .dock-btn.accent {
+      background: linear-gradient(135deg, #c92a42, #8c1326);
+      border-color: rgba(255, 220, 130, 0.5);
+    }
+
+    /* Modal do wysłania linku */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 120;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(3, 8, 18, 0.8);
+      backdrop-filter: blur(8px);
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.25s ease, visibility 0.25s ease;
+    }
+    .modal-backdrop.open { opacity: 1; visibility: visible; }
+    .modal-box {
+      width: 100%;
+      max-width: 420px;
+      padding: 24px;
+      border-radius: 22px;
+      background: linear-gradient(160deg, #102442 0%, #091529 100%);
+      border: 1px solid rgba(247, 208, 107, 0.5);
+      text-align: center;
+    }
+    .modal-box h3 {
+      font-family: 'Playfair Display', serif;
+      color: var(--gold-1);
+      margin-bottom: 8px;
+    }
+    .modal-box p { font-size: 0.86rem; color: rgba(255, 250, 240, 0.82); margin-bottom: 14px; }
+    .modal-input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(247, 208, 107, 0.45);
+      background: rgba(5, 12, 24, 0.8);
+      color: #fff;
+      font-size: 0.96rem;
+      margin-bottom: 12px;
+      outline: none;
+    }
+    .copy-feedback { margin-top: 10px; font-size: 0.84rem; color: #72efdd; min-height: 18px; }
+  </style>
+</head>
+<body>
+  <div class="aurora"></div>
+  <canvas id="fxCanvas"></canvas>
+  <div class="lights-strand" id="lightsStrand" aria-hidden="true"></div>
+
+  <!-- Ekran startowy -->
+  <section id="introScreen">
+    <svg class="gift-hero" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <rect x="18" y="48" width="84" height="58" rx="10" fill="#a81c33" stroke="#ffe999" stroke-width="3"/>
+      <rect x="12" y="34" width="96" height="20" rx="6" fill="#d42b47" stroke="#ffe999" stroke-width="3"/>
+      <rect x="52" y="34" width="16" height="72" fill="#f7d06b"/>
+      <path d="M60 34C48 16 28 16 32 30C34 36 48 34 60 34Z" fill="#f7d06b" stroke="#fff4bd" stroke-width="2"/>
+      <path d="M60 34C72 16 92 16 88 30C86 36 72 34 60 34Z" fill="#f7d06b" stroke="#fff4bd" stroke-width="2"/>
+      <circle cx="60" cy="34" r="7" fill="#fff4bd"/>
+    </svg>
+    <div class="intro-badge">Interaktywny Teatr Świąteczny</div>
+    <h1 class="intro-title" id="introTitle">Historia od Alicji</h1>
+    <p class="intro-desc">
+      Alicja przygotowała dla Ciebie magiczną historię świąteczną z muzyką, tańcem,
+      świąteczną ciuchcią, prezentami i gorącym całusem!
+    </p>
+    <button class="play-hero-btn" id="startStoryBtn" type="button">▶ Obejrzyj historię</button>
+  </section>
+
+  <!-- Główny teatr -->
+  <div class="theater">
+    <header class="top-bar">
+      <div class="scene-title" id="sceneTitle">Scena 1: Powitanie i machanie</div>
+      <nav class="chapters" aria-label="Rozdziały historii">
+        <button class="chap-pill active" data-scene="1">1. Powitanie</button>
+        <button class="chap-pill" data-scene="2">2. Ciuchcia</button>
+        <button class="chap-pill" data-scene="3">3. Skok &amp; Taniec</button>
+        <button class="chap-pill" data-scene="4">4. Prezenty</button>
+        <button class="chap-pill" data-scene="5">5. Buziaki &amp; Finał</button>
+      </nav>
+    </header>
+
+    <main class="stage-viewport" id="stageViewport">
+      <!-- Światła sceniczne (Scena 3) -->
+      <div class="spotlights" id="spotlights">
+        <div class="spot s1"></div>
+        <div class="spot s2"></div>
+      </div>
+
+      <!-- Zimowa chatka SVG (Scena 1) -->
+      <svg class="cabin-bg" id="cabinBg" viewBox="0 0 560 260" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <ellipse cx="280" cy="245" rx="270" ry="26" fill="rgba(220,235,255,0.22)"/>
+        <polygon points="80,230 115,120 150,230" fill="#0f4c3a"/>
+        <polygon points="410,230 445,110 480,230" fill="#0f4c3a"/>
+        <rect x="195" y="130" width="170" height="105" rx="6" fill="#5e3319"/>
+        <polygon points="175,135 280,55 385,135" fill="#7a1c28"/>
+        <polygon points="175,135 280,55 385,135" stroke="#fffaf0" stroke-width="8" fill="none"/>
+        <rect x="260" y="168" width="40" height="67" rx="4" fill="#3a1d0d"/>
+        <rect x="215" y="155" width="32" height="32" rx="4" fill="#ffd166" opacity="0.95"/>
+        <rect x="313" y="155" width="32" height="32" rx="4" fill="#ffd166" opacity="0.95"/>
+      </svg>
+
+      <!-- Postać Alicji z wyciętym/wtopionym tłem i animowaną dłonią -->
+      <div class="alicja-actor" id="alicjaActor">
+        <div class="speech-bubble" id="speechBubble">Cześć! To ja, Alicja!</div>
+        <div class="alicja-cutout-wrap">
+          <img id="alicjaImg" class="alicja-cutout" src="alicja.png" alt="Alicja w czapce Mikołaja" />
+          <!-- Animowana machająca dłoń -->
+          <svg class="waving-hand" id="wavingHand" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M22 52 L16 30 C15 24 22 22 24 28 L29 40 L29 18 C29 12 37 12 37 18 L37 38 L42 18 C43 12 51 14 49 20 L45 40 L52 26 C55 21 62 24 59 30 L50 52 C46 62 28 64 22 52Z" fill="#f7d4bc" stroke="#c99575" stroke-width="2.5"/>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Świąteczna ciuchcia (Scena 2) -->
+      <div class="train-track">
+        <div class="rails" id="rails"></div>
+        <div class="train-container" id="trainContainer">
+          <svg viewBox="0 0 640 165" width="640" height="165" xmlns="http://www.w3.org/2000/svg">
+            <!-- Para z komina -->
+            <circle class="steam-puff" cx="465" cy="36" r="14" fill="rgba(255,255,255,0.8)"/>
+            <circle class="steam-puff p2" cx="458" cy="28" r="11" fill="rgba(255,255,255,0.75)"/>
+            <circle class="steam-puff p3" cx="452" cy="22" r="9" fill="rgba(255,255,255,0.65)"/>
+            <!-- Wagonik z prezentami 1 -->
+            <rect x="20" y="68" width="145" height="62" rx="10" fill="#0f4c3a" stroke="#f7d06b" stroke-width="3"/>
+            <rect x="35" y="42" width="38" height="28" rx="4" fill="#ff4d6d"/>
+            <rect x="82" y="34" width="42" height="36" rx="4" fill="#ffd166"/>
+            <rect x="130" y="48" width="26" height="22" rx="4" fill="#4cc9f0"/>
+            <!-- Łącznik -->
+            <rect x="165" y="108" width="28" height="8" fill="#2c3e50"/>
+            <!-- Wagonik z Alicją -->
+            <rect x="193" y="62" width="160" height="68" rx="10" fill="#a81c33" stroke="#f7d06b" stroke-width="3"/>
+            <circle cx="272" cy="48" r="24" fill="#f7d4bc" stroke="#f7d06b" stroke-width="2"/>
+            <path d="M248 40 Q272 10 298 40 Z" fill="#c92138"/>
+            <circle cx="298" cy="40" r="6" fill="#fff"/>
+            <circle cx="264" cy="46" r="2.8" fill="#3a2318"/>
+            <circle cx="280" cy="46" r="2.8" fill="#3a2318"/>
+            <path d="M262 55 Q272 64 282 55" stroke="#8f1426" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+            <!-- Łącznik 2 -->
+            <rect x="353" y="108" width="26" height="8" fill="#2c3e50"/>
+            <!-- Lokomotywa -->
+            <rect x="379" y="46" width="90" height="84" rx="8" fill="#8f1426" stroke="#f7d06b" stroke-width="3"/>
+            <rect x="400" y="60" width="48" height="32" rx="6" fill="#ffd166" opacity="0.88"/>
+            <rect x="469" y="72" width="115" height="58" rx="10" fill="#0f4c3a" stroke="#f7d06b" stroke-width="3"/>
+            <rect x="526" y="34" width="28" height="40" rx="4" fill="#2c3e50"/>
+            <rect x="518" y="28" width="44" height="10" rx="3" fill="#f7d06b"/>
+            <polygon points="584,130 618,130 584,104" fill="#d49622"/>
+            <circle cx="585" cy="94" r="9" fill="#fff6c9"/>
+            <!-- Koła -->
+            <g class="wheel"><circle cx="56" cy="134" r="18" fill="#222" stroke="#f7d06b" stroke-width="3"/><line x1="56" y1="118" x2="56" y2="150" stroke="#f7d06b" stroke-width="2"/></g>
+            <g class="wheel"><circle cx="130" cy="134" r="18" fill="#222" stroke="#f7d06b" stroke-width="3"/><line x1="130" y1="118" x2="130" y2="150" stroke="#f7d06b" stroke-width="2"/></g>
+            <g class="wheel"><circle cx="232" cy="134" r="18" fill="#222" stroke="#f7d06b" stroke-width="3"/><line x1="232" y1="118" x2="232" y2="150" stroke="#f7d06b" stroke-width="2"/></g>
+            <g class="wheel"><circle cx="315" cy="134" r="18" fill="#222" stroke="#f7d06b" stroke-width="3"/><line x1="315" y1="118" x2="315" y2="150" stroke="#f7d06b" stroke-width="2"/></g>
+            <g class="wheel"><circle cx="422" cy="134" r="22" fill="#222" stroke="#f7d06b" stroke-width="4"/><line x1="422" y1="114" x2="422" y2="154" stroke="#f7d06b" stroke-width="3"/></g>
+            <g class="wheel"><circle cx="496" cy="134" r="18" fill="#222" stroke="#f7d06b" stroke-width="3"/><line x1="496" y1="118" x2="496" y2="150" stroke="#f7d06b" stroke-width="2"/></g>
+            <g class="wheel"><circle cx="556" cy="134" r="18" fill="#222" stroke="#f7d06b" stroke-width="3"/><line x1="556" y1="118" x2="556" y2="150" stroke="#f7d06b" stroke-width="2"/></g>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Interaktywne prezenty (Scena 4) -->
+      <div class="gifts-tray" id="giftsTray">
+        <button class="gift-box-btn" data-wish="Zdrowia! 💪" title="Otwórz prezent">🎁</button>
+        <button class="gift-box-btn" data-wish="Radości! 😊" title="Otwórz prezent">🎁</button>
+        <button class="gift-box-btn" data-wish="Miłości! ❤️" title="Otwórz prezent">🎁</button>
+        <button class="gift-box-btn" data-wish="Pomyślności! ✨" title="Otwórz prezent">🎁</button>
+      </div>
+
+      <!-- Karta końcowa (Scena 5) -->
+      <aside class="final-card" id="finalCard">
+        <h2 id="finalHeading">Wesołych Świąt!</h2>
+        <p>
+          Niech te Święta przyniosą Ci spokój, ciepło, uśmiech najbliższych
+          i spełnienie wszystkich marzeń w Nowym Roku!
+        </p>
+        <p style="font-family:'Great Vibes',cursive;font-size:1.8rem;color:var(--gold-2);margin-bottom:10px;">
+          Z całego serca, Alicja ♥
+        </p>
+        <button class="dock-btn active" id="finalShareBtn" type="button">💌 Wyślij z imieniem</button>
+      </aside>
+    </main>
+
+    <!-- Napisy filmowe (Narrator) -->
+    <div class="subtitles-box" id="subtitlesBox">
+      Witaj w świątecznej opowieści Alicji!
+    </div>
+
+    <!-- Dolny pasek sterowania i szybkich akcji -->
+    <footer class="bottom-dock">
+      <button class="dock-btn active" id="autoPlayBtn" type="button">⏸ Pauza</button>
+      <button class="dock-btn" id="actWaveBtn" type="button">👋 Pomachaj</button>
+      <button class="dock-btn" id="actTrainBtn" type="button">🚂 Ciuchcia</button>
+      <button class="dock-btn" id="actJumpBtn" type="button">🦘 Podskocz</button>
+      <button class="dock-btn" id="actDanceBtn" type="button">💃 Zatańcz</button>
+      <button class="dock-btn" id="actKissBtn" type="button">😘 Pocałuj</button>
+      <button class="dock-btn" id="actGiftsBtn" type="button">🎁 Prezenty</button>
+      <button class="dock-btn accent" id="actFireBtn" type="button">🎆 Fajerwerki</button>
+      <button class="dock-btn active" id="audioBtn" type="button">🔊 Dźwięk</button>
+      <button class="dock-btn" id="voiceBtn" type="button">🗣️ Lektor PL</button>
+      <button class="dock-btn" id="uploadBtn" type="button">🖼️ Zdjęcie</button>
+      <button class="dock-btn" id="shareBtn" type="button">💌 Link</button>
+      <input type="file" id="photoInput" accept="image/*" hidden />
+    </footer>
+  </div>
+
+  <!-- Modal personalizacji linku -->
+  <div class="modal-backdrop" id="shareModal" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <h3>Wyślij historię z imieniem</h3>
+      <p>Wpisz imię bliskiej osoby (np. <strong>Kasiu</strong>, <strong>Mamo</strong>), a stworzę spersonalizowany link!</p>
+      <input type="text" id="nameInput" class="modal-input" placeholder="Np. Kasiu" maxlength="32" />
+      <div style="display:flex;gap:8px;justify-content:center;">
+        <button class="dock-btn active" id="copyLinkBtn" type="button">📋 Kopiuj link</button>
+        <button class="dock-btn" id="closeModalBtn" type="button">Zamknij</button>
+      </div>
+      <div class="copy-feedback" id="copyFeedback"></div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. PERSONALIZACJA (?imie=...)
+    // =========================================================================
+    const params = new URLSearchParams(window.location.search);
+    const recipientName = (params.get('imie') || '').trim().slice(0, 32);
+    const greetingPrefix = recipientName ? `${recipientName}! ` : '';
+
+    if (recipientName) {
+      document.getElementById('introTitle').textContent = `${recipientName}, to dla Ciebie!`;
+      document.getElementById('finalHeading').textContent = `${recipientName}, Wesołych Świąt!`;
+    }
+
+    // =========================================================================
+    // 2. ZDJĘCIE ALICJI + FALLBACK SVG + UPLOAD
+    // =========================================================================
+    const alicjaImg = document.getElementById('alicjaImg');
+    const fallbackSvg = `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(`
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800">
+        <defs><radialGradient id="g" cx="50%" cy="42%" r="55%"><stop offset="0%" stop-color="#ffd98a" stop-opacity="0.45"/><stop offset="100%" stop-color="#0d1f3a" stop-opacity="0"/></radialGradient></defs>
+        <rect width="600" height="800" fill="#102544"/><circle cx="300" cy="320" r="260" fill="url(#g)"/>
+        <path d="M210 265 Q300 95 415 245 L445 320 L405 315 Z" fill="#c92138"/>
+        <circle cx="445" cy="328" r="24" fill="#fffaf0"/><rect x="198" y="246" width="206" height="34" rx="17" fill="#fffaf0"/>
+        <circle cx="300" cy="336" r="78" fill="#f7d4bc"/>
+        <circle cx="272" cy="326" r="6" fill="#3a2318"/><circle cx="328" cy="326" r="6" fill="#3a2318"/>
+        <path d="M268 364 Q300 394 332 364" stroke="#9e3b3b" stroke-width="6" fill="none" stroke-linecap="round"/>
+        <path d="M135 760 Q145 480 300 455 Q455 480 465 760 Z" fill="#8f1426"/>
+        <rect x="256" y="568" width="88" height="84" rx="14" fill="#fffaf0"/>
+        <text x="300" y="720" text-anchor="middle" fill="#ffe89c" font-family="Georgia,serif" font-size="38" font-weight="bold">Alicja</text>
+      </svg>
+    `)}`;
+    alicjaImg.addEventListener('error', () => {
+      if (alicjaImg.src !== fallbackSvg) alicjaImg.src = fallbackSvg;
+    });
+
+    const photoInput = document.getElementById('photoInput');
+    document.getElementById('uploadBtn').addEventListener('click', () => photoInput.click());
+    photoInput.addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const r = new FileReader();
+      r.onload = (ev) => { alicjaImg.src = ev.target.result; };
+      r.readAsDataURL(file);
+    });
+
+    // Lampki u góry
+    const lightsStrand = document.getElementById('lightsStrand');
+    for (let i = 0; i < Math.max(12, Math.floor(window.innerWidth / 48)); i++) {
+      const b = document.createElement('span');
+      b.className = `bulb c${(i % 4) + 1}`;
+      lightsStrand.appendChild(b);
+    }
+
+    // =========================================================================
+    // 3. WEB AUDIO API (POZYTYWKA + GWIZDEK CIUCHCI + CMOK + FAJERWERKI)
+    // =========================================================================
+    let audioCtx = null;
+    let audioEnabled = true;
+    let voiceEnabled = false;
+    let melodyTimer = null;
+    let noteIdx = 0;
+
+    const NOTE = {
+      C4:261.63, D4:293.66, E4:329.63, F4:349.23, G4:392.00, A4:440.00, B4:493.88,
+      C5:523.25, D5:587.33, E5:659.25, F5:698.46, G5:783.99
+    };
+    const carol = [
+      [NOTE.E4,0.28],[NOTE.E4,0.28],[NOTE.E4,0.52],
+      [NOTE.E4,0.28],[NOTE.E4,0.28],[NOTE.E4,0.52],
+      [NOTE.E4,0.28],[NOTE.G4,0.28],[NOTE.C4,0.38],[NOTE.D4,0.18],[NOTE.E4,0.75],
+      [NOTE.F4,0.28],[NOTE.F4,0.28],[NOTE.F4,0.4],[NOTE.F4,0.18],
+      [NOTE.F4,0.28],[NOTE.E4,0.28],[NOTE.E4,0.28],[NOTE.E4,0.16],[NOTE.E4,0.16],
+      [NOTE.E4,0.28],[NOTE.D4,0.28],[NOTE.D4,0.28],[NOTE.E4,0.28],[NOTE.D4,0.52],[NOTE.G4,0.6]
+    ];
+
+    function ensureAudio() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+    }
+
+    function playBell(freq, dur) {
+      if (!audioEnabled || !audioCtx) return;
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(0.08, now + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + Math.max(0.45, dur * 1.9));
+      osc.connect(gain); gain.connect(audioCtx.destination);
+      osc.start(now); osc.stop(now + Math.max(0.5, dur * 2));
+    }
+
+    function playCarolLoop() {
+      clearTimeout(melodyTimer);
+      if (!audioEnabled) return;
+      const [f, d] = carol[noteIdx % carol.length];
+      playBell(f, d);
+      noteIdx = (noteIdx + 1) % carol.length;
+      melodyTimer = setTimeout(playCarolLoop, d * 1000);
+    }
+
+    function playTrainWhistle() {
+      if (!audioEnabled) return;
+      ensureAudio();
+      const now = audioCtx.currentTime;
+      [520, 660].forEach(f => {
+        const osc = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(f, now);
+        g.gain.setValueAtTime(0.001, now);
+        g.gain.exponentialRampToValueAtTime(0.09, now + 0.08);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.75);
+        osc.connect(g); g.connect(audioCtx.destination);
+        osc.start(now); osc.stop(now + 0.78);
+      });
+    }
+
+    function playKissSound() {
+      if (!audioEnabled) return;
+      ensureAudio();
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(520, now);
+      osc.frequency.exponentialRampToValueAtTime(1280, now + 0.14);
+      g.gain.setValueAtTime(0.12, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+      osc.connect(g); g.connect(audioCtx.destination);
+      osc.start(now); osc.stop(now + 0.2);
+    }
+
+    function speakPL(text) {
+      if (!voiceEnabled || !('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'pl-PL';
+      u.rate = 0.98;
+      window.speechSynthesis.speak(u);
+    }
+
+    // =========================================================================
+    // 4. CANVAS: ŚNIEG 3D & FAJERWERKI
+    // =========================================================================
+    const canvas = document.getElementById('fxCanvas');
+    const ctx = canvas.getContext('2d');
+    let cw = 0, ch = 0;
+    function resize() { cw = canvas.width = window.innerWidth; ch = canvas.height = window.innerHeight; }
+    window.addEventListener('resize', resize); resize();
+
+    const flakes = Array.from({ length: 95 }, () => ({
+      x: Math.random() * cw, y: Math.random() * ch,
+      r: Math.random() * 2.8 + 0.8, vy: Math.random() * 1.4 + 0.4,
+      vx: Math.random() * 0.6 - 0.3, a: Math.random() * 0.65 + 0.25
+    }));
+    const sparks = [];
+    const colors = ['#fff5bf', '#f7d06b', '#ff6b8b', '#72efdd', '#ffd166', '#ffffff'];
+
+    function launchFirework(x, y, count = 42) {
+      for (let i = 0; i < count; i++) {
+        const ang = (Math.PI * 2 * i) / count + Math.random() * 0.2;
+        const spd = Math.random() * 4.8 + 1.5;
+        sparks.push({
+          x, y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 0.8,
+          life: 1, decay: Math.random() * 0.018 + 0.012,
+          size: Math.random() * 3 + 1.4,
+          color: colors[Math.floor(Math.random() * colors.length)]
+        });
+      }
+    }
+
+    function fireworksBurst() {
+      for (let i = 0; i < 4; i++) {
+        setTimeout(() => launchFirework(cw * (0.2 + Math.random() * 0.6), ch * (0.16 + Math.random() * 0.35), 48), i * 280);
+      }
+    }
+
+    (function loop() {
+      ctx.clearRect(0, 0, cw, ch);
+      for (const f of flakes) {
+        f.y += f.vy; f.x += f.vx + Math.sin(f.y * 0.016) * 0.3;
+        if (f.y > ch + 10) { f.y = -10; f.x = Math.random() * cw; }
+        ctx.fillStyle = `rgba(255,255,255,${f.a})`;
+        ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2); ctx.fill();
+      }
+      for (let i = sparks.length - 1; i >= 0; i--) {
+        const p = sparks[i];
+        p.x += p.vx; p.y += p.vy; p.vy += 0.055; p.life -= p.decay;
+        if (p.life <= 0) { sparks.splice(i, 1); continue; }
+        ctx.globalAlpha = Math.max(0, p.life);
+        ctx.fillStyle = p.color;
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+      requestAnimationFrame(loop);
+    })();
+
+    document.addEventListener('pointerdown', (e) => {
+      if (e.target.closest('button') || e.target.closest('input') || e.target.closest('.modal-box')) return;
+      launchFirework(e.clientX, e.clientY, 36);
+    });
+
+    // =========================================================================
+    // 5. SILNIK 5 SCEN I AKCJI NA ŻYWO
+    // =========================================================================
+    const alicjaActor = document.getElementById('alicjaActor');
+    const wavingHand = document.getElementById('wavingHand');
+    const speechBubble = document.getElementById('speechBubble');
+    const cabinBg = document.getElementById('cabinBg');
+    const spotlights = document.getElementById('spotlights');
+    const rails = document.getElementById('rails');
+    const trainContainer = document.getElementById('trainContainer');
+    const giftsTray = document.getElementById('giftsTray');
+    const finalCard = document.getElementById('finalCard');
+    const sceneTitle = document.getElementById('sceneTitle');
+    const subtitlesBox = document.getElementById('subtitlesBox');
+    const chapPills = document.querySelectorAll('.chap-pill');
+
+    let currentScene = 1;
+    let isAutoPlaying = true;
+    let sceneTimer = null;
+    let danceToggle = false;
+
+    function resetProps() {
+      alicjaActor.classList.remove('hidden-for-train', 'anim-jump', 'anim-dance-joy', 'anim-dance-waltz', 'anim-kiss');
+      wavingHand.classList.remove('active');
+      speechBubble.classList.remove('show');
+      cabinBg.classList.remove('visible');
+      spotlights.classList.remove('on');
+      rails.classList.remove('show');
+      trainContainer.classList.remove('drive');
+      giftsTray.classList.remove('show');
+      finalCard.classList.remove('show');
+    }
+
+    function spawnHearts() {
+      const rect = alicjaActor.getBoundingClientRect();
+      const ox = rect.left + rect.width * 0.5;
+      const oy = rect.top + rect.height * 0.38;
+      for (let i = 0; i < 12; i++) {
+        const h = document.createElement('span');
+        h.className = 'heart-pop';
+        h.textContent = i % 2 === 0 ? '❤️' : '😘';
+        h.style.left = `${ox}px`;
+        h.style.top = `${oy}px`;
+        h.style.setProperty('--dx', `${(Math.random() - 0.5) * 260}px`);
+        h.style.setProperty('--dy', `${-120 - Math.random() * 180}px`);
+        document.body.appendChild(h);
+        setTimeout(() => h.remove(), 1850);
+      }
+    }
+
+    function doWave() {
+      wavingHand.classList.add('active');
+      speechBubble.textContent = `Cześć ${greetingPrefix}To ja, Alicja!`;
+      speechBubble.classList.add('show');
+    }
+
+    function doTrain() {
+      rails.classList.add('show');
+      trainContainer.classList.remove('drive');
+      void trainContainer.offsetWidth;
+      trainContainer.classList.add('drive');
+      playTrainWhistle();
+    }
+
+    function doJump() {
+      alicjaActor.classList.remove('anim-jump');
+      void alicjaActor.offsetWidth;
+      alicjaActor.classList.add('anim-jump');
+      launchFirework(cw * 0.5, ch * 0.62, 26);
+    }
+
+    function doDance() {
+      spotlights.classList.add('on');
+      danceToggle = !danceToggle;
+      alicjaActor.classList.remove('anim-dance-joy', 'anim-dance-waltz');
+      alicjaActor.classList.add(danceToggle ? 'anim-dance-joy' : 'anim-dance-waltz');
+    }
+
+    function doKiss() {
+      alicjaActor.classList.remove('anim-kiss');
+      void alicjaActor.offsetWidth;
+      alicjaActor.classList.add('anim-kiss');
+      playKissSound();
+      spawnHearts();
+    }
+
+    const SCENES = {
+      1: {
+        title: 'Scena 1: Powitanie i machanie',
+        sub: `Cześć ${greetingPrefix}To ja, Alicja! Mam dla Ciebie coś wyjątkowego na te Święta...`,
+        dur: 5600,
+        run() { cabinBg.classList.add('visible'); doWave(); }
+      },
+      2: {
+        title: 'Scena 2: Świąteczna ciuchcia!',
+        sub: 'Wszyscy do pociągu! Świąteczna ciuchcia z Alicją i prezentami właśnie rusza!',
+        dur: 6800,
+        run() { alicjaActor.classList.add('hidden-for-train'); doTrain(); }
+      },
+      3: {
+        title: 'Scena 3: Wielki skok i taniec radości',
+        sub: 'Hip hip hurra! Czas na radosny podskok i świąteczny taniec w blasku świateł!',
+        dur: 6200,
+        run() { doJump(); setTimeout(() => { if (currentScene === 3) doDance(); }, 1200); }
+      },
+      4: {
+        title: 'Scena 4: Niesienie prezentów',
+        sub: 'Alicja przyniosła górę prezentów! Kliknij każde pudełko, żeby odkryć życzenia.',
+        dur: 7400,
+        run() { giftsTray.classList.add('show'); alicjaActor.classList.add('anim-dance-waltz'); }
+      },
+      5: {
+        title: 'Scena 5: Buziaki, życzenia i finał',
+        sub: `${greetingPrefix}Przesyłam Ci gorącego buziaka i najpiękniejsze życzenia od całego serca!`,
+        dur: 9000,
+        run() { finalCard.classList.add('show'); doKiss(); fireworksBurst(); }
+      }
+    };
+
+    function goToScene(num) {
+      clearTimeout(sceneTimer);
+      currentScene = num;
+      resetProps();
+      chapPills.forEach(p => p.classList.toggle('active', Number(p.dataset.scene) === num));
+      const s = SCENES[num];
+      sceneTitle.textContent = s.title;
+      subtitlesBox.textContent = s.sub;
+      speakPL(s.sub);
+      s.run();
+      if (isAutoPlaying && num < 5) {
+        sceneTimer = setTimeout(() => goToScene(num + 1), s.dur);
+      }
+    }
+
+    // Interaktywne otwieranie prezentów
+    document.querySelectorAll('.gift-box-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        btn.classList.add('opened');
+        btn.textContent = btn.dataset.wish;
+        const r = btn.getBoundingClientRect();
+        launchFirework(r.left + r.width / 2, r.top, 26);
+        playBell(784, 0.3);
+      });
+    });
+
+    // Klikanie rozdziałów
+    chapPills.forEach(p => p.addEventListener('click', () => goToScene(Number(p.dataset.scene))));
+
+    // Przyciski akcji na żywo
+    document.getElementById('actWaveBtn').addEventListener('click', () => { alicjaActor.classList.remove('hidden-for-train'); doWave(); });
+    document.getElementById('actTrainBtn').addEventListener('click', doTrain);
+    document.getElementById('actJumpBtn').addEventListener('click', () => { alicjaActor.classList.remove('hidden-for-train'); doJump(); });
+    document.getElementById('actDanceBtn').addEventListener('click', () => { alicjaActor.classList.remove('hidden-for-train'); doDance(); });
+    document.getElementById('actKissBtn').addEventListener('click', () => { alicjaActor.classList.remove('hidden-for-train'); doKiss(); });
+    document.getElementById('actGiftsBtn').addEventListener('click', () => giftsTray.classList.toggle('show'));
+    document.getElementById('actFireBtn').addEventListener('click', fireworksBurst);
+
+    const autoPlayBtn = document.getElementById('autoPlayBtn');
+    autoPlayBtn.addEventListener('click', () => {
+      isAutoPlaying = !isAutoPlaying;
+      autoPlayBtn.textContent = isAutoPlaying ? '⏸ Pauza' : '▶ Filmik';
+      autoPlayBtn.classList.toggle('active', isAutoPlaying);
+      if (isAutoPlaying) goToScene(currentScene === 5 ? 1 : currentScene);
+      else clearTimeout(sceneTimer);
+    });
+
+    const audioBtn = document.getElementById('audioBtn');
+    audioBtn.addEventListener('click', () => {
+      audioEnabled = !audioEnabled;
+      audioBtn.classList.toggle('active', audioEnabled);
+      audioBtn.textContent = audioEnabled ? '🔊 Dźwięk' : '🔇 Cisza';
+      if (audioEnabled) { ensureAudio(); playCarolLoop(); } else clearTimeout(melodyTimer);
+    });
+
+    const voiceBtn = document.getElementById('voiceBtn');
+    voiceBtn.addEventListener('click', () => {
+      voiceEnabled = !voiceEnabled;
+      voiceBtn.classList.toggle('active', voiceEnabled);
+      if (voiceEnabled) speakPL(subtitlesBox.textContent);
+      else if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    });
+
+    // Modal linku
+    const shareModal = document.getElementById('shareModal');
+    const nameInput = document.getElementById('nameInput');
+    const copyFeedback = document.getElementById('copyFeedback');
+    const openShare = () => { nameInput.value = recipientName; copyFeedback.textContent = ''; shareModal.classList.add('open'); };
+    document.getElementById('shareBtn').addEventListener('click', openShare);
+    document.getElementById('finalShareBtn').addEventListener('click', openShare);
+    document.getElementById('closeModalBtn').addEventListener('click', () => shareModal.classList.remove('open'));
+    document.getElementById('copyLinkBtn').addEventListener('click', () => {
+      const n = nameInput.value.trim();
+      const base = window.location.href.split('?')[0];
+      const url = n ? `${base}?imie=${encodeURIComponent(n)}` : base;
+      const tmp = document.createElement('textarea');
+      tmp.value = url; document.body.appendChild(tmp); tmp.select();
+      try { document.execCommand('copy'); copyFeedback.textContent = '✨ Skopiowano link do wysłania!'; }
+      catch { copyFeedback.textContent = url; }
+      document.body.removeChild(tmp);
+    });
+
+    // Start historii
+    document.getElementById('startStoryBtn').addEventListener('click', () => {
+      document.getElementById('introScreen').classList.add('hidden');
+      ensureAudio();
+      playCarolLoop();
+      goToScene(1);
+    });
+  </script>
+</body>
+</html>
